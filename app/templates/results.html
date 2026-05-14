@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Smart Segment</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <div class="dashboard-layout">
+        
+        <nav class="dash-nav">
+            <div class="logo">
+                <i class="fa-solid fa-layer-group"></i> Smart Segment
+            </div>
+            <a href="{{ url_for('index') }}" class="btn-back">
+                <i class="fa-solid fa-arrow-left"></i> Run New Analysis
+            </a>
+        </nav>
+
+        <div class="bento-grid">
+            
+            <div class="main-chart-area panel">
+                <div class="panel-header">
+                    <h3><i class="fa-solid fa-chart-scatter"></i> Behavioral Segmentation Matrix</h3>
+                    <p>Clustering based on Annual Income and Spending Score parameters.</p>
+                </div>
+                <div class="chart-wrapper">
+                    <canvas id="bentoChart"></canvas>
+                </div>
+            </div>
+
+            <div class="side-stats-area">
+                {% for stat in stats %}
+                <div class="profile-card">
+                    <div class="profile-indicator" style="background-color: {{ labels[stat.Cluster_ID].color }}"></div>
+                    
+                    <div class="profile-top">
+                        <h4>{{ stat.Segment_Label }}</h4>
+                        <span class="cluster-tag" style="color: {{ labels[stat.Cluster_ID].color }}">CL-{{ stat.Cluster_ID }}</span>
+                    </div>
+
+                    <div class="profile-metrics">
+                        <div class="metric">
+                            <span class="metric-label">Avg Income</span>
+                            <span class="metric-value">${{ "%.0f"|format(stat.Avg_Income) }}<span>k</span></span>
+                        </div>
+                        <div class="metric">
+                            <span class="metric-label">Spending</span>
+                            <span class="metric-value">{{ "%.0f"|format(stat.Avg_Spending) }}<span>/100</span></span>
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="profile-top" style="margin-bottom: 4px;">
+                            <span class="metric-label">Population Size</span>
+                            <span class="metric-value" style="font-size:0.85rem;">{{ stat.Count }} users</span>
+                        </div>
+                        <div class="population-bar">
+                            <div class="population-fill" style="background-color: {{ labels[stat.Cluster_ID].color }}; width: {{ (stat.Count / 200) * 100 }}%;"></div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+
+            <div class="data-table-area panel">
+                <div class="panel-header">
+                    <h3><i class="fa-solid fa-database"></i> Customer Data Matrix</h3>
+                    <p>Raw assignments for ingested records.</p>
+                </div>
+                <table>
+                    <thead>
+                        <tr>
+                            {% for col in records[0].keys() %}
+                                {% if col not in ['Color'] %}
+                                    <th>{{ col }}</th>
+                                {% endif %}
+                            {% endfor %}
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for row in records %}
+                        <tr>
+                            {% for key, value in row.items() %}
+                                {% if key == 'Segment_Label' %}
+                                    <td>
+                                        <span class="row-badge" style="background-color: {{ row.Color }}20; color: {{ row.Color }}; border: 1px solid {{ row.Color }}50;">
+                                            {{ value }}
+                                        </span>
+                                    </td>
+                                {% elif key == 'Cluster_ID' %}
+                                    <td class="numeric" style="color: {{ row.Color }}">{{ value }}</td>
+                                {% elif key != 'Color' %}
+                                    <td class="{% if value is number %}numeric{% endif %}">{{ value }}</td>
+                                {% endif %}
+                            {% endfor %}
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+        </div>
+    </div>
+
+    <script id="chart-data" type="application/json">{{ chart_data | tojson | safe }}</script>
+    <script id="label-data" type="application/json">{{ labels | tojson | safe }}</script>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const rawData = JSON.parse(document.getElementById('chart-data').textContent);
+            const labelsData = JSON.parse(document.getElementById('label-data').textContent);
+            
+            const datasets = [];
+            const clusters = [...new Set(rawData.data.map(item => item.Cluster_ID))].sort();
+
+            clusters.forEach(clusterId => {
+                const clusterRecords = rawData.data.filter(item => item.Cluster_ID === clusterId);
+                const labelInfo = labelsData[clusterId];
+                
+                datasets.push({
+                    label: labelInfo.label,
+                    data: clusterRecords.map(item => ({
+                        x: item['Annual Income (k$)'],
+                        y: item['Spending Score (1-100)'],
+                        ...item
+                    })),
+                    backgroundColor: labelInfo.color,
+                    borderColor: '#111827', // Match panel background
+                    borderWidth: 2,
+                    pointRadius: 6,
+                    pointHoverRadius: 9
+                });
+            });
+
+            const ctx = document.getElementById('bentoChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'scatter',
+                data: { datasets: datasets },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    layout: { padding: 10 },
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                color: '#94a3b8',
+                                padding: 20,
+                                font: { family: "'Inter', sans-serif", size: 12 },
+                                usePointStyle: true,
+                                pointStyle: 'circle'
+                            }
+                        },
+                        tooltip: {
+                            backgroundColor: '#1e293b',
+                            titleColor: '#f8fafc',
+                            bodyColor: '#cbd5e1',
+                            borderColor: '#334155',
+                            borderWidth: 1,
+                            padding: 12,
+                            displayColors: true,
+                            callbacks: {
+                                label: function(context) {
+                                    return ` Income: $${context.raw.x}k | Spending: ${context.raw.y}`;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            title: { display: true, text: 'Annual Income (k$)', color: '#64748b' },
+                            grid: { color: '#1f2937' },
+                            ticks: { color: '#64748b', font: { family: 'monospace' } }
+                        },
+                        y: {
+                            title: { display: true, text: 'Spending Score (1-100)', color: '#64748b' },
+                            grid: { color: '#1f2937' },
+                            ticks: { color: '#64748b', font: { family: 'monospace' } }
+                        }
+                    }
+                }
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Upload - Smart Segment</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        
+        <header class="brand-header">
+            <i class="fa-solid fa-network-wired"></i>
+            <h1>Smart Segment Engine</h1>
+            <p>AI-Powered Clustering for Retail Data</p>
+        </header>
+
+        <main class="upload-interface panel">
+            <h2>Data Ingestion</h2>
+            <p>Upload a standard CSV containing <code>Annual Income (k$)</code> and <code>Spending Score (1-100)</code> vectors.</p>
+
+            {% with messages = get_flashed_messages() %}
+              {% if messages %}
+                <div style="background: rgba(239, 68, 68, 0.1); border-left: 3px solid var(--danger); padding: 10px; margin-bottom: 15px; color: #fca5a5; font-size: 0.9rem;">
+                {% for message in messages %}
+                  <i class="fa-solid fa-triangle-exclamation"></i> {{ message }}
+                {% endfor %}
+                </div>
+              {% endif %}
+            {% endwith %}
+
+            <form action="{{ url_for('predict') }}" method="post" enctype="multipart/form-data">
+                <div class="drop-zone" id="dropArea">
+                    <i class="fa-solid fa-file-csv"></i>
+                    <span>Drag and drop your dataset here</span>
+                    <label for="file-upload" class="custom-file-upload">Select File</label>
+                    <input id="file-upload" name="file" type="file" accept=".csv" required />
+                    <div id="fileName" class="file-name-display"></div>
+                </div>
+                
+                <button type="submit" class="btn-run" id="submitBtn" disabled>
+                    <i class="fa-solid fa-microchip"></i> Run Analysis
+                </button>
+            </form>
+        </main>
+    </div>
+
+    <script>
+        const fileInput = document.getElementById('file-upload');
+        const fileNameDisplay = document.getElementById('fileName');
+        const submitBtn = document.getElementById('submitBtn');
+        const dropArea = document.getElementById('dropArea');
+
+        fileInput.addEventListener('change', function() {
+            if (this.files && this.files.length > 0) {
+                fileNameDisplay.textContent = "Loaded: " + this.files[0].name;
+                submitBtn.disabled = false;
+                dropArea.classList.add('active');
+            } else {
+                fileNameDisplay.textContent = "";
+                submitBtn.disabled = true;
+                dropArea.classList.remove('active');
+            }
+        });
+
+        ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+            dropArea.addEventListener(eventName, e => { e.preventDefault(); e.stopPropagation(); }, false);
+        });
+
+        ['dragenter', 'dragover'].forEach(eventName => {
+            dropArea.addEventListener(eventName, () => dropArea.classList.add('highlight'), false);
+        });
+
+        ['dragleave', 'drop'].forEach(eventName => {
+            dropArea.addEventListener(eventName, () => dropArea.classList.remove('highlight'), false);
+        });
+
+        dropArea.addEventListener('drop', e => {
+            const files = e.dataTransfer.files;
+            if (files.length > 0 && files[0].name.endsWith('.csv')) {
+                fileInput.files = files;
+                fileInput.dispatchEvent(new Event('change'));
+            }
+        });
+    </script>
+</body>
+</html>

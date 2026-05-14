@@ -1,0 +1,21 @@
+CustomerID,Gender,Age,Annual Income (k$),Spending Score (1-100)
+1001,Male,25,25,30
+1002,Female,34,30,85
+1003,Male,45,45,40
+1004,Female,28,50,90
+1005,Male,35,60,50
+1006,Female,55,65,45
+1007,Male,42,75,80
+1008,Female,31,80,10
+1009,Male,49,85,90
+1010,Female,23,90,15
+1011,Male,38,100,85
+1012,Female,41,110,20
+1013,Male,29,120,95
+1014,Female,52,130,25
+1015,Male,33,40,60
+1016,Female,27,55,70
+1017,Male,46,68,55
+1018,Female,39,78,88
+1019,Male,51,95,12
+1020,Female,22,35,75

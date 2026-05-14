@@ -1,0 +1,5 @@
+===== Clustering Evaluation Metrics =====
+
+Silhouette Score: 0.5547
+Davies-Bouldin Score: 0.5722
+Calinski-Harabasz Score: 248.6493
