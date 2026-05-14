@@ -1,207 +1,202 @@
-# 🛒 Customer Segmentation
-> **AI-Powered Mall Customer Clustering · Prodigy InfoTech ML Internship — Task 2**
+<div align="center">
 
-![Python](https://img.shields.io/badge/Python-3.12+-3776AB?style=flat-square&logo=python&logoColor=white)
-![Flask](https://img.shields.io/badge/Flask-3.0.3-000000?style=flat-square&logo=flask&logoColor=white)
-![Scikit-learn](https://img.shields.io/badge/Scikit--learn-1.4.2-F7931E?style=flat-square&logo=scikit-learn&logoColor=white)
-![Pandas](https://img.shields.io/badge/Pandas-2.2.2-150458?style=flat-square&logo=pandas&logoColor=white)
-![License](https://img.shields.io/badge/License-MIT-22c55e?style=flat-square)
-![Status](https://img.shields.io/badge/Status-Active-brightgreen?style=flat-square)
+# Customer Segmentation · K-Means Clustering
 
-Cluster mall customers into **5 meaningful behavioral groups** using K-Means — served through a sleek, glassmorphic Flask web app. Upload a CSV, get instant segmentation results.
+**Prodigy InfoTech ML Internship — Task 02**
 
----
+<br/>
 
-## Contents
+[![Python](https://img.shields.io/badge/Python-3.12+-blue?style=for-the-badge&logo=python&logoColor=white)](https://python.org)
+[![Flask](https://img.shields.io/badge/Flask-3.0.3-white?style=for-the-badge&logo=flask&logoColor=black)](https://flask.palletsprojects.com)
+[![Scikit-learn](https://img.shields.io/badge/Scikit--learn-1.4.2-orange?style=for-the-badge&logo=scikit-learn&logoColor=white)](https://scikit-learn.org)
+[![Pandas](https://img.shields.io/badge/Pandas-2.2.2-130654?style=for-the-badge&logo=pandas&logoColor=white)](https://pandas.pydata.org)
+[![MIT License](https://img.shields.io/badge/License-MIT-green?style=for-the-badge)](LICENSE)
 
-| # | Section |
-|---|---------|
-| 1 | [Overview](#overview) |
-| 2 | [Tech Stack](#tech-stack) |
-| 3 | [Project Structure](#project-structure) |
-| 4 | [Dataset](#dataset) |
-| 5 | [ML Pipeline](#ml-pipeline) |
-| 6 | [Evaluation Metrics](#evaluation-metrics) |
-| 7 | [Flask App](#flask-app) |
-| 8 | [Getting Started](#getting-started) |
+<br/>
+
+> Group 200 mall customers into **5 behavioral segments** using K-Means Clustering,  
+> all wrapped in a glassmorphic Flask web app — upload a CSV, get results instantly.
+
+</div>
+
+<br/>
 
 ---
 
-## Overview
+## 📌 What This Project Does
 
-**Customer Segmentation** is a complete, end-to-end ML project that applies **K-Means Clustering** to group mall customers by income and spending behavior. A Flask web application sits on top of the trained model, letting users upload customer data and see predictions rendered in a live dashboard — no code required.
+This is a complete, production-style machine learning project tackling **unsupervised customer segmentation**. It takes raw mall customer data (income + spending behavior), clusters it using **K-Means**, and surfaces the results through an interactive web dashboard — no data science expertise required from the end user.
 
-### End-to-End Flow
+**The full journey in one line:**
 
 ```
-CSV Upload  ──►  Flask API  ──►  Preprocessing  ──►  K-Means Model  ──►  Segment Labels  ──►  Dashboard
+Raw CSV  →  Preprocessing  →  StandardScaler  →  K-Means (k=5)  →  Segment Labels  →  Web Dashboard
 ```
 
-**Step-by-step:**
-1. User uploads a CSV containing customer income and spending data
-2. The Flask backend applies the same `StandardScaler` used at training time
-3. K-Means assigns each customer to one of **5 behavioral segments**
-4. A results dashboard displays cluster statistics and individual assignments
+<br/>
 
 ---
 
-## Tech Stack
-
-| Technology | Version | Role |
-|---|---|---|
-| **Python** | 3.12+ | Core language |
-| **Flask** | 3.0.3 | Web framework & REST API |
-| **Scikit-learn** | 1.4.2 | K-Means clustering & StandardScaler |
-| **Pandas** | 2.2.2 | Data loading & manipulation |
-| **Joblib** | 1.4.2 | Model serialization (`.pkl`) |
-| **Matplotlib / Seaborn** | Latest | EDA visualizations |
-| **HTML5 / CSS3** | — | Glassmorphic frontend |
-| **Jinja2** | — | Server-side templating |
-
----
-
-## Project Structure
+## 🗂️ Repository Layout
 
 ```
 Task2 - Customer Segmentation/
 │
-├── 📂 app/                          # Flask Web Application
-│   ├── app.py                       # Routes, model loading, prediction logic
-│   ├── 📂 templates/
-│   │   ├── index.html               # CSV upload form
-│   │   └── results.html             # Segmentation results dashboard
-│   ├── 📂 static/                   # CSS & frontend assets
-│   ├── 📂 saved_models/             # Model copies used at runtime
-│   └── 📂 uploads/                  # Temporary CSV upload storage
+├── app/
+│   ├── app.py                       ← Flask routes + prediction logic
+│   ├── templates/
+│   │   ├── index.html               ← Upload form
+│   │   └── results.html             ← Results dashboard
+│   ├── static/                      ← CSS & frontend assets
+│   ├── saved_models/                ← Runtime model copies
+│   └── uploads/                     ← Temporary uploaded CSVs
 │
-├── 📂 models/                       # ML Training Pipeline
-│   ├── train_model.py               # Full training script
-│   ├── 📂 saved_models/
-│   │   ├── kmeans_model.pkl         # Serialized K-Means model
-│   │   └── scaler.pkl               # Fitted StandardScaler
-│   └── 📂 outputs/                  # Generated plots & reports
+├── models/
+│   ├── train_model.py               ← End-to-end training script
+│   ├── saved_models/
+│   │   ├── kmeans_model.pkl         ← Serialized K-Means
+│   │   └── scaler.pkl               ← Fitted StandardScaler
+│   └── outputs/
 │       ├── elbow_method.png
 │       ├── customer_clusters.png
 │       ├── correlation_heatmap.png
 │       ├── cluster_summary.csv
 │       └── metrics_report.txt
 │
-├── 📂 data/
-│   └── Mall_Customers.csv           # Raw dataset — 200 records
+├── data/
+│   └── Mall_Customers.csv           ← 200-record benchmark dataset
 │
-├── 📂 notebooks/                    # Jupyter notebooks for EDA
+├── notebooks/                       ← EDA notebooks
 ├── requirements.txt
 └── README.md
 ```
 
+<br/>
+
 ---
 
-## Dataset
+## 🛠️ Tech Stack
 
-Source: **[Mall Customers Dataset](https://www.kaggle.com/datasets/vjchoudhary7/customer-segmentation-tutorial-in-python)** — a widely-used benchmark for unsupervised learning.
-
-**Quick Stats**
-
-| Property | Value |
-|---|---|
-| Records | 200 customers |
-| Total Features | 5 columns |
-| Learning Type | Unsupervised (no target label) |
-
-**Feature Breakdown**
-
-| Column | Dtype | Notes |
+| Layer | Tool | Purpose |
 |---|---|---|
-| `CustomerID` | `int64` | Unique ID — dropped before training |
-| `Gender` | `object` | Encoded: `Male → 0`, `Female → 1` |
-| `Age` | `int64` | Customer age in years |
-| `Annual Income (k$)` | `int64` | Income in thousands of USD |
-| `Spending Score (1-100)` | `int64` | Mall-assigned spending behavior score |
+| Language | Python 3.12+ | Core runtime |
+| Web Framework | Flask 3.0.3 | API + HTML rendering |
+| ML | Scikit-learn 1.4.2 | KMeans + StandardScaler |
+| Data | Pandas 2.2.2 | Ingestion & manipulation |
+| Serialization | Joblib 1.4.2 | `.pkl` model persistence |
+| Visualization | Matplotlib / Seaborn | EDA plots |
+| Frontend | HTML5 / CSS3 + Jinja2 | Glassmorphic UI + templating |
 
-> **Training features used:** `Annual Income (k$)` and `Spending Score (1-100)` — these two produce the most visually distinct and meaningful cluster separation.
+<br/>
 
 ---
 
-## ML Pipeline
+## 📊 Dataset
 
-### Step 1 — Data Preprocessing
-- Removed duplicate entries and null values
-- Dropped `CustomerID` (non-informative identifier)
-- Encoded `Gender`: `Male → 0`, `Female → 1`
+**Source:** [Mall Customers Dataset — Kaggle](https://www.kaggle.com/datasets/vjchoudhary7/customer-segmentation-tutorial-in-python)
 
-### Step 2 — Feature Scaling
+A popular benchmark for unsupervised learning with 200 records and 5 columns:
+
+| Column | Type | Detail |
+|---|---|---|
+| `CustomerID` | `int64` | Identifier — **dropped** before training |
+| `Gender` | `object` | Encoded → `Male = 0`, `Female = 1` |
+| `Age` | `int64` | Age in years |
+| `Annual Income (k$)` | `int64` | Annual income (thousands USD) |
+| `Spending Score (1–100)` | `int64` | Mall-assigned behavior score |
+
+> **Features used for training:** `Annual Income (k$)` × `Spending Score (1-100)`  
+> These two axes produce the clearest, most interpretable cluster separation.
+
+<br/>
+
+---
+
+## ⚙️ ML Pipeline — Step by Step
+
+### ① Preprocessing
+- Removed nulls and duplicate rows
+- Dropped non-informative `CustomerID`
+- Label-encoded `Gender` (`Male → 0`, `Female → 1`)
+
+### ② Feature Scaling
 
 ```python
 scaler = StandardScaler()
 X_scaled = scaler.fit_transform(X)
+# Scaler saved to saved_models/scaler.pkl for consistent inference
 ```
 
-The fitted scaler is saved to `saved_models/scaler.pkl` to guarantee consistent scaling at inference time.
-
-### Step 3 — Finding the Optimal k (Elbow Method)
+### ③ Elbow Method — Finding Optimal k
 
 ```python
 wcss = []
-for i in range(1, 11):
-    kmeans = KMeans(n_clusters=i, random_state=42, n_init=10)
-    kmeans.fit(X_scaled)
-    wcss.append(kmeans.inertia_)
+for k in range(1, 11):
+    km = KMeans(n_clusters=k, random_state=42, n_init=10)
+    km.fit(X_scaled)
+    wcss.append(km.inertia_)
 ```
 
-The WCSS elbow curve clearly bends at **k = 5**, confirming five as the ideal cluster count.
+The WCSS curve elbows sharply at **k = 5**, confirming five as the ideal number of segments.
 
-### Step 4 — Model Training
+### ④ Training the Model
 
 ```python
 model = KMeans(n_clusters=5, random_state=42, n_init=10)
 clusters = model.fit_predict(X_scaled)
 ```
 
-### Step 5 — Identified Customer Segments
+### ⑤ The 5 Customer Segments
 
-| Cluster | Segment Name | Behavioral Profile |
+| Cluster | Label | Behavior Summary |
 |---|---|---|
-| 0 | **Standard Customers** | Average income · Average spending |
-| 1 | **Premium Customers** | High income · High spending |
-| 2 | **Impulsive Spenders** | Low income · High spending |
-| 3 | **Conservative High Earners** | High income · Low spending |
-| 4 | **Budget Customers** | Low income · Low spending |
+| 0 | Standard Customers | Mid income · Mid spending |
+| 1 | Premium Customers | High income · High spending |
+| 2 | Impulsive Spenders | Low income · High spending |
+| 3 | Conservative High Earners | High income · Low spending |
+| 4 | Budget Customers | Low income · Low spending |
+
+<br/>
 
 ---
 
-## Evaluation Metrics
+## 📈 Model Evaluation
 
-Three standard unsupervised clustering metrics were used to assess model quality:
+All three standard unsupervised metrics confirm a healthy clustering solution:
 
-| Metric | Score | What It Means |
+| Metric | Score | Interpretation |
 |---|---|---|
-| **Silhouette Score** | `0.5547` | Well-separated clusters *(higher = better, max 1.0)* |
-| **Davies-Bouldin Score** | `0.5722` | Compact, tight clusters *(lower = better, min 0.0)* |
-| **Calinski-Harabasz Score** | `248.65` | Dense, well-defined structure *(higher = better)* |
+| Silhouette Score | **0.5547** | Clusters are well-separated *(max = 1.0)* |
+| Davies-Bouldin Score | **0.5722** | Clusters are compact & distinct *(min = 0.0)* |
+| Calinski-Harabasz Score | **248.65** | Dense, well-defined structure *(higher = better)* |
 
-> A Silhouette Score of **0.55** validates that the 5-cluster solution yields meaningfully distinct, non-overlapping customer segments.
+A Silhouette of **0.55** validates that the 5-cluster solution produces genuinely distinct, non-overlapping behavioral groups — not an artifact of the algorithm.
+
+<br/>
 
 ---
 
-## Flask App
+## 🌐 Flask Web Application
 
-### Routes
+### API Surface
 
-| Method | Endpoint | Description |
+| Method | Route | Action |
 |---|---|---|
-| `GET` | `/` | Renders the CSV upload form |
-| `POST` | `/predict` | Processes data, runs predictions, returns dashboard |
+| `GET` | `/` | Serves the CSV upload form |
+| `POST` | `/predict` | Runs segmentation, returns results dashboard |
 
-### Prediction Logic (`POST /predict`)
+### How `/predict` Works
 
-1. Validates that the uploaded file is a valid `.csv`
-2. Checks for required columns: `Annual Income (k$)`, `Spending Score (1-100)`
-3. Applies the pre-fitted `StandardScaler`
-4. Runs `kmeans_model.predict()` on the scaled data
-5. Maps numeric cluster IDs → human-readable segment labels
-6. Passes results and statistics to `results.html` for rendering
+```
+1.  Validate file extension → must be .csv
+2.  Check for required columns: "Annual Income (k$)", "Spending Score (1-100)"
+3.  Load pre-fitted scaler from scaler.pkl → transform input
+4.  Run kmeans_model.predict() on scaled data
+5.  Map numeric cluster IDs → human-readable segment names
+6.  Render results.html with cluster stats + row-level assignments
+```
 
-### Expected CSV Format
+### Minimum CSV Format
 
 ```csv
 Annual Income (k$),Spending Score (1-100)
@@ -210,31 +205,33 @@ Annual Income (k$),Spending Score (1-100)
 30,15
 ```
 
+<br/>
+
 ---
 
-## Getting Started
+## 🚀 Getting Started
 
 ### Prerequisites
-- Python **3.10+**
-- `pip`
 
-### 1. Clone & Install
+- Python **3.10 or higher**
+- `pip` package manager
+
+<br/>
+
+### Step 1 — Clone & Set Up the Environment
 
 ```bash
-# Clone the repository
 git clone https://github.com/Sathwik656/PRODIGY_ML_02.git
 cd PRODIGY_ML_02
 
-# Create and activate a virtual environment
 python -m venv venv
-.\venv\Scripts\activate        # Windows
-source venv/bin/activate       # macOS / Linux
+.\venv\Scripts\activate       # Windows
+source venv/bin/activate      # macOS / Linux
 
-# Install all dependencies
 pip install -r requirements.txt
 ```
 
-### 2. Train the Model *(skip if `.pkl` files already exist)*
+### Step 2 — Train the Model *(skip if `.pkl` files already exist)*
 
 ```bash
 cd models
@@ -242,30 +239,37 @@ python train_model.py
 cd ..
 ```
 
-This produces `kmeans_model.pkl`, `scaler.pkl`, all EDA plots, and the metrics report inside `models/outputs/`.
+Outputs written to `models/outputs/`:
+- `kmeans_model.pkl` + `scaler.pkl`
+- EDA plots: `elbow_method.png`, `customer_clusters.png`, `correlation_heatmap.png`
+- `cluster_summary.csv` + `metrics_report.txt`
 
-### 3. Launch the App
+### Step 3 — Run the Web App
 
 ```bash
 cd app
 python app.py
 ```
 
-The browser opens automatically at **`http://127.0.0.1:5000/`** 🚀
+App starts at **`http://127.0.0.1:5000`** — the browser opens automatically.
 
-### 4. Make a Prediction
+### Step 4 — Make a Prediction
 
-1. Prepare a CSV with columns `Annual Income (k$)` and `Spending Score (1-100)`
-2. Upload it on the homepage
-3. Explore the segmentation dashboard — cluster labels, statistics, and individual assignments
+1. Prepare a CSV with `Annual Income (k$)` and `Spending Score (1-100)` columns
+2. Upload it through the homepage form
+3. Review the live dashboard — cluster assignments, segment labels, and per-cluster statistics
+
+<br/>
 
 ---
 
 <div align="center">
 
-[![GitHub](https://img.shields.io/badge/GitHub-Follow-black?style=flat-square&logo=github)](https://github.com/anisha1087)
-[![LinkedIn](https://img.shields.io/badge/LinkedIn-Connect-0A66C2?style=flat-square&logo=linkedin)](https://linkedin.com/in/anisha1087)
+[![GitHub](https://img.shields.io/badge/GitHub-@anisha1087-181717?style=for-the-badge&logo=github)](https://github.com/anisha0187)
+[![LinkedIn](https://img.shields.io/badge/LinkedIn-Connect-0A66C2?style=for-the-badge&logo=linkedin)](https://linkedin.com/in/anisha0187)
 
-*Found this useful? Drop a ⭐ on GitHub — it goes a long way!*
+<br/>
+
+*If this project helped you, a ⭐ on GitHub is always appreciated!*
 
 </div>
